@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B132B" />
+  <title>ADITYA WORLD — 4K Open World Adventure</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 3D WebGL Viewport -->
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-screen" class="overlay-screen active">
+    <div class="loader-card">
+      <div class="brand-badge">OPEN WORLD 3D</div>
+      <h1 class="game-title">ADITYA WORLD</h1>
+      <p id="loading-status" class="loading-subtitle">Initializing 4K 3D Graphics Engine...</p>
+      <div class="progress-track">
+        <div id="loading-bar" class="progress-fill" style="width: 15%"></div>
+      </div>
+      <button id="btn-retry-load" class="btn-primary hidden" type="button">Retry Engine Load</button>
+    </div>
+  </div>
+
+  <!-- Main Menu Overlay -->
+  <div id="main-menu" class="overlay-screen hidden">
+    <div class="menu-shell">
+      <div class="menu-header">
+        <div class="brand-badge">4K OPEN WORLD ADVENTURE</div>
+        <h1 class="game-title">ADITYA WORLD</h1>
+        <p class="menu-tagline">Explore 6 Seamless Biomes • Drive Cars &amp; Bikes • Unlock 5 Heroes</p>
+      </div>
+
+      <div class="menu-profile-strip">
+        <div class="profile-chip">
+          <span class="chip-label">HERO</span>
+          <span id="menu-hero-name" class="chip-value">Aditya</span>
+        </div>
+        <div class="profile-chip">
+          <span class="chip-label">LEVEL</span>
+          <span id="menu-level" class="chip-value">1</span>
+        </div>
+        <div class="profile-chip">
+          <span class="chip-label">COINS</span>
+          <span id="menu-coins" class="chip-value gold">0</span>
+        </div>
+      </div>
+
+      <div class="menu-actions-grid">
+        <button id="btn-play" class="btn-primary btn-hero-play" type="button">
+          <span class="btn-icon">▶</span>
+          <span>PLAY ADVENTURE</span>
+        </button>
+        <button id="btn-open-characters" class="btn-glass" type="button">
+          <span class="btn-icon">🦸</span>
+          <span>CHARACTERS (5)</span>
+        </button>
+        <button id="btn-open-missions" class="btn-glass" type="button">
+          <span class="btn-icon">🏁</span>
+          <span>MISSIONS</span>
+        </button>
+        <button id="btn-open-estate" class="btn-glass" type="button">
+          <span class="btn-icon">🏘️</span>
+          <span>REAL ESTATE</span>
+        </button>
+        <button id="btn-open-map" class="btn-glass" type="button">
+          <span class="btn-icon">🗺️</span>
+          <span>WORLD MAP</span>
+        </button>
+        <button id="btn-open-settings" class="btn-glass" type="button">
+          <span class="btn-icon">⚙️</span>
+          <span>SETTINGS &amp; 4K</span>
+        </button>
+        <button id="btn-open-export" class="btn-glass" type="button">
+          <span class="btn-icon">📱</span>
+          <span>ANDROID EXPORT</span>
+        </button>
+      </div>
+
+      <div class="menu-controls-hint">
+        <span>Touch: Left Joystick + Drag Camera + Action Buttons</span>
+        <span>•</span>
+        <span>Keyboard: WASD / Arrows • Shift Run • Space Jump • E Vehicle</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Bar -->
+    <div class="hud-top">
+      <!-- Top Left: Minimap + Biome -->
+      <div class="hud-top-left">
+        <div class="minimap-frame" id="btn-hud-map" title="Open World Map">
+          <canvas id="minimap-canvas" width="140" height="140"></canvas>
+          <div class="minimap-north">N</div>
+        </div>
+        <div class="biome-clock-stack">
+          <div id="biome-label" class="biome-pill">Modern City</div>
+          <div id="clock-label" class="clock-pill">☀️ 12:00</div>
+          <button id="btn-hud-menu" class="hud-mini-btn" type="button" aria-label="Game Menu">☰ MENU</button>
+        </div>
+      </div>
+
+      <!-- Top Center: Mission Objective + Notifications -->
+      <div class="hud-top-center">
+        <div id="mission-hud" class="mission-banner hidden">
+          <div class="mission-banner-top">
+            <span id="mission-hud-title" class="mission-hud-title">Mission</span>
+            <span id="mission-hud-timer" class="mission-hud-timer">01:30</span>
+          </div>
+          <div class="mission-banner-sub">
+            <span id="mission-hud-obj">Reach Checkpoint 1/5</span>
+            <span id="mission-hud-dist" class="mission-hud-dist">120m</span>
+          </div>
+          <button id="btn-abandon-mission" class="mission-abort-btn" type="button">Cancel</button>
+        </div>
+        <div id="estate-prompt" class="estate-prompt hidden">
+          <span id="estate-prompt-text">Aditya Studio Villa</span>
+          <button id="estate-prompt-btn" class="estate-prompt-btn" type="button">BUY</button>
+        </div>
+        <div id="toast-banner" class="toast-banner hidden"></div>
+        <div id="reward-popup" class="reward-popup hidden">+10 COINS</div>
+      </div>
+
+      <!-- Top Right: Hero, Level, Coins, Speed -->
+      <div class="hud-top-right">
+        <div class="stats-card">
+          <div class="stats-row">
+            <span id="hud-hero-badge" class="hero-tag">ADITYA</span>
+            <span id="hud-level" class="level-tag">LV 1</span>
+          </div>
+          <div class="xp-bar-track">
+            <div id="hud-xp-fill" class="xp-bar-fill" style="width: 0%"></div>
+          </div>
+          <div class="coins-row">
+            <span class="coin-dot">●</span>
+            <span id="hud-coins">0</span>
+            <span class="coins-unit">COINS</span>
+          </div>
+        </div>
+        <div class="hud-quick-row">
+          <button id="btn-hud-summon" class="hud-pill-btn" type="button">🚗 Ride</button>
+          <button id="btn-hud-estate" class="hud-pill-btn" type="button">🏘️ Estate</button>
+          <button id="btn-hud-missions" class="hud-pill-btn" type="button">🏁 Missions</button>
+          <button id="btn-hud-chars" class="hud-pill-btn" type="button">🦸 Heroes</button>
+        </div>
+        <div id="hud-speed-pill" class="speed-pill hidden">
+          <span id="hud-speed-val">0</span>
+          <span class="speed-unit">KM/H</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Touch Controls -->
+    <div class="hud-bottom">
+      <!-- Virtual Joystick -->
+      <div id="joystick-zone" class="joystick-zone" aria-label="Movement Joystick">
+        <div id="joystick-base" class="joystick-base">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+
+      <!-- Camera & Action Cluster -->
+      <div class="actions-cluster">
+        <div class="camera-controls-row">
+          <button id="btn-cam-left" class="cam-btn" type="button" aria-label="Rotate Camera Left">⟲</button>
+          <button id="btn-cam-reset" class="cam-btn cam-btn-mid" type="button" aria-label="Center Camera">◎</button>
+          <button id="btn-cam-right" class="cam-btn" type="button" aria-label="Rotate Camera Right">⟳</button>
+        </div>
+        <div class="action-buttons-grid">
+          <button id="btn-vehicle" class="action-btn btn-vehicle hidden" type="button">
+            <span class="act-icon">🚗</span>
+            <span id="btn-vehicle-label" class="act-lbl">DRIVE</span>
+          </button>
+          <button id="btn-run" class="action-btn btn-run" type="button">
+            <span class="act-icon">⚡</span>
+            <span id="btn-run-label" class="act-lbl">RUN</span>
+          </button>
+          <button id="btn-jump" class="action-btn btn-jump" type="button">
+            <span class="act-icon">⬆</span>
+            <span id="btn-jump-label" class="act-lbl">JUMP</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Characters Modal -->
+  <div id="modal-characters" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>HEROES OF ADITYA WORLD</h2>
+        <button class="modal-close" data-close="modal-characters" type="button">✕</button>
+      </div>
+      <p class="modal-subtitle">Level up by completing missions and collecting coins to unlock legendary heroes.</p>
+      <div id="characters-list" class="cards-grid"></div>
+    </div>
+  </div>
+
+  <!-- Missions Modal -->
+  <div id="modal-missions" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>RACING &amp; DELIVERY MISSIONS</h2>
+        <button class="modal-close" data-close="modal-missions" type="button">✕</button>
+      </div>
+      <p class="modal-subtitle">Start any mission immediately or drive to glowing beacons across the 6 biomes.</p>
+      <div id="missions-list" class="cards-grid"></div>
+    </div>
+  </div>
+
+  <!-- Real Estate Modal -->
+  <div id="modal-realestate" class="modal-backdrop hidden">
+    <div class="modal-panel modal-wide">
+      <div class="modal-header">
+        <h2>ADITYA REAL ESTATE &amp; PROPERTIES</h2>
+        <button class="modal-close" data-close="modal-realestate" type="button">✕</button>
+      </div>
+      <p class="modal-subtitle">Buy walk-in furnished houses across 6 biomes, tour inside, upgrade decor, and collect passive rent!</p>
+      <div class="estate-summary-bar">
+        <div class="estate-stat">
+          <span class="chip-label">OWNED</span>
+          <span id="estate-owned-count" class="chip-value">0 / 6</span>
+        </div>
+        <div class="estate-stat">
+          <span class="chip-label">RENT RATE</span>
+          <span id="estate-rent-rate" class="chip-value" style="color:var(--emerald)">+0 / 20s</span>
+        </div>
+        <div class="estate-stat">
+          <span class="chip-label">PENDING RENT</span>
+          <span id="estate-pending-rent" class="chip-value gold">0 COINS</span>
+        </div>
+        <button id="btn-collect-rent" class="btn-primary" type="button">COLLECT RENT</button>
+      </div>
+      <div id="realestate-list" class="cards-grid"></div>
+    </div>
+  </div>
+
+  <!-- World Map Modal -->
+  <div id="modal-map" class="modal-backdrop hidden">
+    <div class="modal-panel modal-wide">
+      <div class="modal-header">
+        <h2>ADITYA WORLD MAP — 6 BIOMES</h2>
+        <button class="modal-close" data-close="modal-map" type="button">✕</button>
+      </div>
+      <div class="map-modal-body">
+        <div class="world-map-wrap">
+          <canvas id="worldmap-canvas" width="420" height="420"></canvas>
+        </div>
+        <div id="biome-fast-travel" class="fast-travel-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>GRAPHICS, TIME &amp; SAVE</h2>
+        <button class="modal-close" data-close="modal-settings" type="button">✕</button>
+      </div>
+      <div class="settings-list">
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Graphics Resolution</div>
+            <div id="quality-res-info" class="setting-desc">4K Ultra targets 3840px supersampled rendering</div>
+          </div>
+          <select id="set-quality" class="setting-select">
+            <option value="eco">Performance (1x)</option>
+            <option value="high">High HD (1.5x–2x)</option>
+            <option value="ultra" selected>4K Ultra (3840p)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Dynamic Shadows</div>
+            <div class="setting-desc">Real-time sun &amp; moon shadows</div>
+          </div>
+          <button id="set-shadows" class="toggle-btn active" type="button">ON</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Day / Night Cycle</div>
+            <div class="setting-desc">Controls time progression speed</div>
+          </div>
+          <select id="set-time-mode" class="setting-select">
+            <option value="normal">Dynamic Cycle</option>
+            <option value="fast">Fast Cycle</option>
+            <option value="day">Lock Daylight</option>
+            <option value="night">Lock Nighttime</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Weather Atmosphere</div>
+            <div class="setting-desc">Sunlight, clouds, rain &amp; thunderstorms</div>
+          </div>
+          <select id="set-weather" class="setting-select">
+            <option value="auto" selected>Dynamic Weather</option>
+            <option value="clear">Clear Sunlight</option>
+            <option value="cloudy">Cloudy &amp; Mist</option>
+            <option value="rain">Realistic Rain</option>
+            <option value="storm">Thunderstorm</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Sound Effects</div>
+            <div class="setting-desc">Engine, coin chimes, and fanfare</div>
+          </div>
+          <button id="set-sound" class="toggle-btn active" type="button">ON</button>
+        </div>
+        <div class="setting-actions">
+          <button id="btn-save-now" class="btn-primary" type="button">Save Progress Now</button>
+          <button id="btn-reset-save" class="btn-danger" type="button">Reset Progress</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Android Export & Packaging Guide Modal -->
+  <div id="modal-export" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>ANDROID PACKAGING GUIDE</h2>
+        <button class="modal-close" data-close="modal-export" type="button">✕</button>
+      </div>
+      <div class="export-guide-content">
+        <p><strong>Built-in Native Android App:</strong> This project is already packaged as a hardware-accelerated Android Gradle app using Jetpack Compose + WebViewAssetLoader + Native SharedPreferences save bridge.</p>
+        <h3>Option 1: Build APK / AAB directly from this project</h3>
+        <ol>
+          <li>Open this project in <strong>Android Studio</strong> or run <code>./gradlew assembleRelease</code> / <code>./gradlew bundleRelease</code>.</li>
+          <li>The generated APK is at <code>app/build/outputs/apk/</code> and Play Store AAB is at <code>app/build/outputs/bundle/</code>.</li>
+        </ol>
+        <h3>Option 2: Package the HTML5 files (<code>app/src/main/assets/www/</code>) with Capacitor</h3>
+        <ol>
+          <li>Copy the <code>www/</code> folder into a new folder and run <code>npm init -y &amp;&amp; npm install @capacitor/core @capacitor/cli @capacitor/android</code>.</li>
+          <li>Run <code>npx cap init "Aditya World" "com.adityaworld.game" --web-dir=www</code>.</li>
+          <li>Run <code>npx cap add android &amp;&amp; npx cap sync &amp;&amp; npx cap open android</code> to sign &amp; export an APK or AAB.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load Three.js with multi-CDN resilient loader, then game modules -->
+  <script>
+    (function loadThreeWithFallback() {
+      var urls = [
+        'https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js',
+        'https://unpkg.com/three@0.152.2/build/three.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js'
+      ];
+      var gameScripts = [
+        'js/config.js',
+        'js/textures.js',
+        'js/audio.js',
+        'js/world.js',
+        'js/characters.js',
+        'js/vehicles.js',
+        'js/missions.js',
+        'js/controls.js',
+        'js/ui.js',
+        'js/main.js'
+      ];
+      var statusEl = document.getElementById('loading-status');
+      var barEl = document.getElementById('loading-bar');
+      var retryBtn = document.getElementById('btn-retry-load');
+
+      function loadSequential(list, index, done) {
+        if (index >= list.length) {
+          done();
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = list[index];
+        s.async = false;
+        s.onload = function () {
+          var pct = 35 + Math.round(((index + 1) / list.length) * 55);
+          if (barEl) barEl.style.width = pct + '%';
+          loadSequential(list, index + 1, done);
+        };
+        s.onerror = function () {
+          if (statusEl) statusEl.textContent = 'Failed loading module: ' + list[index];
+        };
+        document.body.appendChild(s);
+      }
+
+      function tryThree(idx) {
+        if (window.THREE) {
+          if (statusEl) statusEl.textContent = 'Building 6 Open-World Biomes...';
+          if (barEl) barEl.style.width = '35%';
+          loadSequential(gameScripts, 0, function () {
+            try {
+              if (window.AdityaWorld && window.AdityaWorld.boot) {
+                window.AdityaWorld.boot();
+              }
+            } catch (err) {
+              if (statusEl) statusEl.textContent = 'Engine init error: ' + (err && err.message ? err.message : 'WebGL unavailable');
+              if (retryBtn) {
+                retryBtn.classList.remove('hidden');
+                retryBtn.onclick = function () { window.location.reload(); };
+              }
+            }
+          });
+          return;
+        }
+        if (idx >= urls.length) {
+          if (statusEl) statusEl.textContent = 'Internet required once to cache Three.js 3D Engine.';
+          if (retryBtn) {
+            retryBtn.classList.remove('hidden');
+            retryBtn.onclick = function () {
+              retryBtn.classList.add('hidden');
+              if (statusEl) statusEl.textContent = 'Retrying 3D Engine...';
+              tryThree(0);
+            };
+          }
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = urls[idx];
+        s.onload = function () { tryThree(idx); };
+        s.onerror = function () { tryThree(idx + 1); };
+        document.head.appendChild(s);
+      }
+
+      tryThree(0);
+    })();
+  </script>
+</body>
+</html>

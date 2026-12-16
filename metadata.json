@@ -1,0 +1,6 @@
+{
+  "name": "Aditya World",
+  "description": "3D open-world adventure game across six biomes with drivable vehicles, missions, day-night cycle, and character unlocks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
